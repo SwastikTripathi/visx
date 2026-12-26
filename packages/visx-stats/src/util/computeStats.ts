@@ -28,8 +28,9 @@ export default function computeStats(numericalArray: number[]) {
 
   const outliers = points.filter((p) => p < min || p > max);
   if (outliers.length === 0) {
-    min = Math.min(...points);
-    max = Math.max(...points);
+    // reduce, not Math.min(...points): spreading a large sample throws a RangeError
+    min = points.reduce((a, b) => Math.min(a, b), Infinity);
+    max = points.reduce((a, b) => Math.max(a, b), -Infinity);
   }
   const binWidth = 2 * IQR * (sampleSize - outliers.length) ** (-1 / 3);
   const binCount = Math.round((max - min) / binWidth);

@@ -37,4 +37,13 @@ describe('chart helpers', () => {
     expect(getResponsiveWidth(Number.NaN, 640)).toBe(640);
     expect(getResponsiveWidth(320, 640)).toBe(320);
   });
+
+  it('finds domains of more values than the call argument limit', () => {
+    // Math.min(...values) threw "Maximum call stack size exceeded" here.
+    const values = Array.from({ length: 200_000 }, (_, i) => (i % 100) - 20);
+    expect(getZeroBaselineDomain(values)).toEqual([-20, 79]);
+    expect(getPositiveDomain(values)).toEqual([0, 79]);
+    const [min, max] = getPaddedDomain(values, 0);
+    expect([min, max]).toEqual([-20, 79]);
+  });
 });

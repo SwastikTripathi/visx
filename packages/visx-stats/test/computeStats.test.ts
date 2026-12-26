@@ -25,4 +25,14 @@ describe('computeStats', () => {
     expect(stats.boxPlot.min).toBe(Math.min(...edgeCaseData));
     expect(stats.boxPlot.max).toBe(Math.max(...edgeCaseData));
   });
+
+  test('it should handle samples larger than the call argument limit', () => {
+    // Math.min(...points) threw "Maximum call stack size exceeded" here.
+    const large = Array.from({ length: 200_000 }, (_, i) => i % 1000);
+    const stats = computeStats(large);
+    expect(stats.boxPlot.min).toBe(0);
+    expect(stats.boxPlot.max).toBe(999);
+    expect(stats.boxPlot.median).toBe(499.5);
+    expect(stats.boxPlot.outliers).toHaveLength(0);
+  });
 });
